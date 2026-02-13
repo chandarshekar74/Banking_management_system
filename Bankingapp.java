@@ -1,99 +1,104 @@
-import java.lang.reflect.Array;
 import java.util.*;
 
 interface LoanService {
     void applyForLoan(double amount);
+
 }
 
 abstract class BankAccount {
     private int accountNumber;
-    private String holdername;
+    private String accountHolderName;
     protected double balance;
     private String email;
 
-    public BankAccount( int accountNumber, String holdername, double balance, String email) {
+    public BankAccount(int accountNumber, String accountHolderName, double balance, String email) {
         this.accountNumber = accountNumber;
-        this.holdername = holdername;
+        this.accountHolderName = accountHolderName;
         this.balance = balance;
         this.email = email;
     }
+
     public int getAccountNumber() {
         return accountNumber;
     }
-    public void deposite(double amount){
-        if (amount>0){
-            balance+=amount;
-            System.out.println("Amount deposited: "+amount);
+
+    public void deposit(double amount) {
+        if (amount > 0) {
+            balance += amount;
+            System.out.println("Amount deposited :" + amount);
         }
+
     }
-    public void withdraw(double amount){
-        if (amount<=balance){
-            balance-=amount;
-            System.out.println("Amount withdrawn: "+amount);
+
+    public void withdraw(double amount) {
+        if (amount <= balance) {
+            balance -= amount;
+            System.out.println("Amount withdrawn :" + amount);
+        } else {
+            System.out.println("Insufficient balance");
         }
-        else {
-            System.out.println("Insufficient balance.");
-        }
+
     }
-    public void showdetails(){
-        System.out.println("Account Number: "+accountNumber);
-        System.out.println("Holder Name: "+holdername);
-        System.out.println("Balance: "+balance);
-        System.out.println("Email: "+email);
+
+    public void showDetails() {
+        System.out.println("Account Number :" + accountNumber);
+        System.out.println("Account Holder Name :" + accountHolderName);
+        System.out.println("Balance :" + balance);
+        System.out.println("Email :" + email);
     }
-    abstract void CalculateIntrest();
+
+    abstract void calculateInterest();
+
 }
 
-class SavingsAccount extends BankAccount{
-    private double intrestRate = 5.0;
+class SavingsAccount extends BankAccount {
+    private double interestRate = 5.0;
 
     public SavingsAccount(int accNo, String name, double balance, String email) {
         super(accNo, name, balance, email);
+
     }
+
     @Override
-    void CalculateIntrest() {
-        double intrest = balance * (intrestRate / 100);
-        System.out.println("Intrest added: "+intrest);
+    void calculateInterest() {
+        double interest = balance * interestRate;
+        System.out.println("Interest :" + interest);
     }
+
 }
 
 class CurrentAccount extends BankAccount {
-    private double overdraftLimit = 10000;
+    private double overDraftLimit = 10000;
 
     public CurrentAccount(int accNo, String name, double balance, String email) {
         super(accNo, name, balance, email);
+
     }
+
     @Override
     public void withdraw(double amount) {
-        if (amount <= balance + overdraftLimit) {
+        if (amount <= balance + overDraftLimit) {
             balance -= amount;
-            System.out.println("Amount withdrawn: " + amount);
+            System.out.println("Amount withdrawn :" + amount);
         } else {
-            System.out.println("Overdraft limit exceeded.");
+            System.out.println("Overdraft limit exceeded");
         }
     }
     @Override
-    void CalculateIntrest(){
-        System.out.println("No intrest for current account.");
-
+    void calculateInterest() {
+        System.out.println("No interest rate for current account");
     }
-    
+
 }
 
-class BankingApp {
+class Bankingapp {
+
     static ArrayList<BankAccount> accounts = new ArrayList<>();
     static Scanner scanner = new Scanner(System.in);
-
     public static void main(String[] args) {
         while (true) {
-            System.out.println("===== Bank Menu =====");
-            System.out.println("1. Create Account");
-            System.out.println("2. Deposit");
-            System.out.println("3. Withdraw");
-            System.out.println("4. Show Details");
-            System.out.println("5. Apply Intrest");
-            System.out.println("6. Exit");
-            int choice = sc.nextInt();
+            System.out.println("=====  BANK MENU  =====\n1. Create Account\n2. Deposit\n3. Withdraw\n4. Show Details\n5. Calculate Interest\n6. Exit");
+            int choice = scanner.nextInt();
             switch (choice) {
                 case 1:
                     createAccount();
@@ -108,14 +113,19 @@ class BankingApp {
                     showDetails();
                     break;
                 case 5:
-                    ApplyIntrest();
+                    calculateInterest();
                     break;
                 case 6:
+                    System.out.println("Thank you for using our banking services");
                     System.exit(0);
+                    break;
                 default:
-                    System.out.println("Invalid choice.");
+                    System.out.println("Invalid choice");
             }
+
+            System.out.println("\n");
         }
+
     }
     public static void createAccount() {
 
@@ -131,19 +141,15 @@ class BankingApp {
         String name = scanner.nextLine();
 
         System.out.println("Enter Email : ");
-        String email = scanner.nextLine();
-        if(!email.matches("^[a-zA-Z0_9+_.-]@[a-zA-Z0_9.-]+$") ) {
+        String email = scanner.nextLine().toLowerCase();
+
+        if (!email.matches("^[a-z0-9+_.-]+@[a-z0-9.-]+$")) {
             System.out.println("Invalid email");
             return;
         }
-        scanner.nextLine();
 
         System.out.println("Enter Balance : ");
         double balance = scanner.nextDouble();
-        scanner.nextLine();
-
-        System.out.println("Enter Account Type : ");
-        String accountType = scanner.nextLine();
         scanner.nextLine();
 
         if (choice==1) {
@@ -166,35 +172,61 @@ class BankingApp {
         return null;
     }
 
-    static void deposite() {
+
+    public static void deposit() {
         System.out.println("Enter account number : ");
         int accNo = scanner.nextInt();
+        scanner.nextLine();
         BankAccount account = findAccount(accNo);
         if (account == null) {
-            System.out.println("Account not found.");
+            System.out.println("Account not found");
+            return;
         }
-         System.out.println("Enter amount to deposit : ");
+        System.out.println("Enter amount to deposit : ");
         double amount = scanner.nextDouble();
         scanner.nextLine();
-        account.deposite(amount);
-        System.out.println("Amount deposited successfully.");
-     }
-     static void withdraw() {
+        account.deposit(amount);
+        System.out.println("Amount deposited successfully");
+    }
+    public static void withdraw() {
         System.out.println("Enter account number : ");
         int accNo = scanner.nextInt();
+        scanner.nextLine();
         BankAccount account = findAccount(accNo);
         if (account == null) {
-            System.out.println("Account not found.");
+            System.out.println("Account not found");
+            return;
         }
-         System.out.println("Enter amount to withdraw : ");
+        System.out.println("Enter amount to withdraw : ");
         double amount = scanner.nextDouble();
         scanner.nextLine();
         account.withdraw(amount);
-        System.out.println("Amount withdrawn successfully.");
-     }
+        System.out.println("Amount withdrawn successfully");
 
     }
-
-
-
-
+    public static void showDetails() {
+        System.out.println("Enter account number : ");
+        int accNo = scanner.nextInt();
+        scanner.nextLine();
+        BankAccount account = findAccount(accNo);
+        if (account != null) {
+            account.showDetails();
+        }
+        else {
+            System.out.println("Account not found");
+        }
+       
+    }
+    public static void calculateInterest() {
+        System.out.println("Enter account number : ");
+        int accNo = scanner.nextInt();
+        scanner.nextLine();
+        BankAccount account = findAccount(accNo);
+        if (account != null) {
+            account.calculateInterest();
+        }
+        else {
+            System.out.println("Account not found");
+        }
+    }
+}
